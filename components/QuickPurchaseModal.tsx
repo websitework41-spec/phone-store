@@ -680,30 +680,6 @@ export function QuickPurchaseModal({
                     </div>
                   </label>
 
-                  {/* 0% Installments */}
-                  <label
-                    onClick={() => setPaymentMethod('emi')}
-                    className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
-                      paymentMethod === 'emi'
-                        ? 'bg-blue-50/70 border-[#0b3c68] ring-2 ring-[#48afff]/40 shadow-xs'
-                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="quick_payment"
-                      checked={paymentMethod === 'emi'}
-                      onChange={() => setPaymentMethod('emi')}
-                      className="accent-[#0b3c68]"
-                    />
-                    <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
-                        <Percent className="w-3.5 h-3.5 text-[#f47708]" />
-                        <span>0% Installments</span>
-                      </div>
-                      <p className="text-[10px] text-slate-500 font-medium">3-12 mo Credit Card</p>
-                    </div>
-                  </label>
                 </div>
 
                 {/* Bank & Raast Details Card (Shown when Bank Transfer is selected) */}

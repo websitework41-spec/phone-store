@@ -23,10 +23,45 @@ export const viewport: Viewport = {
   themeColor: "#0b3c68",
 };
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hamzaphonestore.com";
+
 export const metadata: Metadata = {
-  title: "Hamza Phone Store | Pakistan's #1 PTA-Approved Mobile Marketplace",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Hamza Phone Store | Pakistan's #1 PTA-Approved Mobile Marketplace",
+    template: "%s | Hamza Phone Store",
+  },
   description:
-    "Explore 220+ PTA-Approved smartphones and button phones with official prices, 0% EMI installments, Open-Parcel delivery, and official 1-year brand warranties.",
+    "Explore 220+ PTA-Approved smartphones, tablets, button phones, and accessories with official prices, Open-Parcel delivery, and official 1-year brand warranties.",
+  keywords: [
+    "Hamza Phone Store",
+    "PTA approved mobile phones Pakistan",
+    "mobile prices in Pakistan",
+    "Open Parcel COD mobile",
+    "mobile installments Pakistan",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_PK",
+    url: siteUrl,
+    siteName: "Hamza Phone Store",
+    title: "Hamza Phone Store | Pakistan's #1 PTA-Approved Mobile Marketplace",
+    description:
+      "100% PTA-Approved smartphones, tablets, and accessories with Open-Parcel Cash on Delivery across Pakistan.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hamza Phone Store | Pakistan's #1 PTA-Approved Mobile Marketplace",
+    description:
+      "100% PTA-Approved smartphones, tablets, and accessories with Open-Parcel Cash on Delivery across Pakistan.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

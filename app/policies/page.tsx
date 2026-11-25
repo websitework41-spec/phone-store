@@ -134,48 +134,40 @@ export default function PoliciesPage() {
     },
     {
       id: 'installments',
-      title: '0% Markup EMI Installments',
-      badge: 'Shariah-Compliant',
-      badgeColor: 'bg-purple-500/10 text-purple-700 border-purple-500/20',
-      icon: <CreditCard className="w-6 h-6 text-purple-600" />,
-      summary: 'Shop top flagship & mid-range smartphones with zero interest markup over 3, 6, or 12 monthly installments.',
+      title: 'Installment Plans Policy',
+      badge: '3, 6, 9 & 12 Months',
+      badgeColor: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20',
+      icon: <CreditCard className="w-6 h-6 text-emerald-600" />,
+      summary: 'Flexible 3, 6, 9, and 12-month installment plans are available — contact WhatsApp for plan details.',
       content: (
         <div className="space-y-4 text-sm text-slate-700 leading-relaxed">
           <p>
-            Hamza Phone Store partners with leading Pakistani financial institutions to offer 0% Markup Easy Monthly Installments (EMI) on credit cards.
+            Hamza Phone Store offers <strong>3, 6, 9, and 12-month installment plans</strong> on eligible smartphones. Please contact our team directly on WhatsApp for full details.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1">
-              <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                <Building className="w-4 h-4 text-purple-600" />
-                <span>Meezan Bank Credit Cards</span>
-              </div>
-              <p className="text-slate-500 text-xs">3 &amp; 6 Months 0% Markup Plans. Fully Shariah-compliant Islamic financing.</p>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1">
-              <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                <Building className="w-4 h-4 text-purple-600" />
-                <span>Bank Alfalah (Alfa Mall)</span>
-              </div>
-              <p className="text-slate-500 text-xs">3, 6, &amp; 12 Months 0% Markup on Alfalah Credit Cards with instant online conversion.</p>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1">
-              <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                <Building className="w-4 h-4 text-purple-600" />
-                <span>Faysal Bank (Noor Cards)</span>
-              </div>
-              <p className="text-slate-500 text-xs">3 &amp; 6 Months 0% Markup Islamic financing options.</p>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1">
-              <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                <Building className="w-4 h-4 text-purple-600" />
-                <span>Silkbank Credit Cards</span>
-              </div>
-              <p className="text-slate-500 text-xs">Up to 12 months installment tenure with promotional zero interest rate.</p>
-            </div>
+          <div className="rounded-2xl bg-emerald-50/70 p-4 border border-emerald-200/80 space-y-2">
+            <h4 className="font-bold text-emerald-950 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>Installment Eligibility Requirements:</span>
+            </h4>
+            <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-800">
+              <li>
+                <strong>Valid Pakistani ID Card:</strong> Original, valid Pakistani CNIC is mandatory.
+              </li>
+              <li>
+                <strong>No JazzCash / EasyPaisa Loans:</strong> Applicant must have no active or pending loans via JazzCash or EasyPaisa.
+              </li>
+            </ul>
           </div>
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-            <strong>How to order on Installments:</strong> During checkout, select <em>&quot;Credit Card 0% EMI&quot;</em> as your payment method, select your bank and tenure, and our support team will help you execute the transaction.
+          <div>
+            <a
+              href="https://wa.me/923135221200?text=Hi%20Hamza%20Phone%20Store!%20I%20would%20like%20details%20about%203%2C%206%2C%209%2C%20or%2012-month%20installment%20plans."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors"
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>Contact WhatsApp (+92 313 5221200) for Details</span>
+            </a>
           </div>
         </div>
       ),

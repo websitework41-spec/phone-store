@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 import { Smartphone } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +9,13 @@ export const revalidate = 0;
 
 const dataFilePath = path.join(process.cwd(), 'data', 'smartphones.json');
 const deletedFilePath = path.join(process.cwd(), 'data', 'deleted_products.json');
+const tmpDataFilePath = path.join(os.tmpdir(), 'hamza_smartphones.json');
+const tmpDeletedFilePath = path.join(os.tmpdir(), 'hamza_deleted_products.json');
+
+declare global {
+  var __hamzaSmartphonesCache: Smartphone[] | undefined;
+  var __hamzaDeletedIdsCache: string[] | undefined;
+}
 
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
@@ -15,30 +23,50 @@ const NO_CACHE_HEADERS = {
   Expires: '0',
 };
 
-// Helper to read deleted IDs from disk
+// Helper to read deleted IDs from memory, tmp, or disk
 function getDeletedIdsFromDisk(): string[] {
+  if (Array.isArray(globalThis.__hamzaDeletedIdsCache)) {
+    return globalThis.__hamzaDeletedIdsCache;
+  }
+  try {
+    if (fs.existsSync(tmpDeletedFilePath)) {
+      const data = fs.readFileSync(tmpDeletedFilePath, 'utf-8');
+      const list = JSON.parse(data) as string[];
+      globalThis.__hamzaDeletedIdsCache = list;
+      return list;
+    }
+  } catch {}
   try {
     if (fs.existsSync(deletedFilePath)) {
       const data = fs.readFileSync(deletedFilePath, 'utf-8');
-      return JSON.parse(data) as string[];
+      const list = JSON.parse(data) as string[];
+      globalThis.__hamzaDeletedIdsCache = list;
+      return list;
     }
   } catch (err) {
     console.error('Error reading deleted_products.json:', err);
   }
+  globalThis.__hamzaDeletedIdsCache = [];
   return [];
 }
 
-// Helper to write deleted IDs to disk
+// Helper to write deleted IDs to memory, disk, and tmp
 function saveDeletedIdToDisk(id: string, slug?: string) {
   try {
-    const list = getDeletedIdsFromDisk();
+    const list = [...getDeletedIdsFromDisk()];
     const idLower = id.toLowerCase();
     if (!list.includes(idLower)) list.push(idLower);
     if (slug) {
       const slugLower = slug.toLowerCase();
       if (!list.includes(slugLower)) list.push(slugLower);
     }
-    fs.writeFileSync(deletedFilePath, JSON.stringify(list, null, 2), 'utf-8');
+    globalThis.__hamzaDeletedIdsCache = list;
+    try {
+      fs.writeFileSync(deletedFilePath, JSON.stringify(list, null, 2), 'utf-8');
+    } catch {}
+    try {
+      fs.writeFileSync(tmpDeletedFilePath, JSON.stringify(list, null, 2), 'utf-8');
+    } catch {}
   } catch (err) {
     console.error('Error writing deleted_products.json:', err);
   }
@@ -51,37 +79,80 @@ function removeDeletedIdFromDisk(id: string, slug?: string) {
     const idLower = id.toLowerCase();
     const slugLower = slug?.toLowerCase();
     const filtered = list.filter((item) => item !== idLower && item !== slugLower);
-    fs.writeFileSync(deletedFilePath, JSON.stringify(filtered, null, 2), 'utf-8');
+    globalThis.__hamzaDeletedIdsCache = filtered;
+    try {
+      fs.writeFileSync(deletedFilePath, JSON.stringify(filtered, null, 2), 'utf-8');
+    } catch {}
+    try {
+      fs.writeFileSync(tmpDeletedFilePath, JSON.stringify(filtered, null, 2), 'utf-8');
+    } catch {}
   } catch {}
 }
 
-// Helper to read current smartphones
+// Helper to read current smartphones (prefers newer runtime tmp file if edited)
 function getSmartphonesFromDisk(): Smartphone[] {
-  try {
-    if (fs.existsSync(dataFilePath)) {
-      const fileData = fs.readFileSync(dataFilePath, 'utf-8');
-      const phones = JSON.parse(fileData) as Smartphone[];
-      const deletedIds = getDeletedIdsFromDisk();
+  let phones: Smartphone[] = [];
+  let dataMtime = 0;
+  let tmpMtime = 0;
 
-      if (deletedIds.length > 0) {
-        const deletedSet = new Set(deletedIds);
-        return phones.filter(
-          (p) => !deletedSet.has(p.id?.toLowerCase()) && !deletedSet.has(p.slug?.toLowerCase())
-        );
+  try {
+    if (fs.existsSync(dataFilePath)) dataMtime = fs.statSync(dataFilePath).mtimeMs;
+  } catch {}
+  try {
+    if (fs.existsSync(tmpDataFilePath)) tmpMtime = fs.statSync(tmpDataFilePath).mtimeMs;
+  } catch {}
+
+  if (tmpMtime > 0 && tmpMtime >= dataMtime) {
+    try {
+      const fileData = fs.readFileSync(tmpDataFilePath, 'utf-8');
+      const tmpPhones = JSON.parse(fileData) as Smartphone[];
+      if (Array.isArray(tmpPhones) && tmpPhones.length > 0) phones = tmpPhones;
+    } catch {}
+  }
+
+  if (phones.length === 0) {
+    try {
+      if (fs.existsSync(dataFilePath)) {
+        const fileData = fs.readFileSync(dataFilePath, 'utf-8');
+        phones = JSON.parse(fileData) as Smartphone[];
       }
-      return phones;
+    } catch (err) {
+      console.error('Error reading smartphones.json:', err);
     }
-  } catch (err) {
-    console.error('Error reading smartphones.json:', err);
+  }
+
+  if ((!phones || phones.length === 0) && Array.isArray(globalThis.__hamzaSmartphonesCache)) {
+    phones = globalThis.__hamzaSmartphonesCache;
+  }
+
+  if (Array.isArray(phones) && phones.length > 0) {
+    globalThis.__hamzaSmartphonesCache = phones;
+    const deletedIds = getDeletedIdsFromDisk();
+    if (deletedIds.length > 0) {
+      const deletedSet = new Set(deletedIds.map((d) => d.toLowerCase()));
+      return phones.filter(
+        (p) => !deletedSet.has(p.id?.toLowerCase()) && !deletedSet.has(p.slug?.toLowerCase())
+      );
+    }
+    return phones;
   }
   return [];
 }
 
-// Helper to write smartphones to disk
+// Helper to write smartphones to memory, disk, and tmp
 function saveSmartphonesToDisk(phones: Smartphone[]): boolean {
   try {
-    fs.writeFileSync(dataFilePath, JSON.stringify(phones, null, 2), 'utf-8');
-    return true;
+    globalThis.__hamzaSmartphonesCache = phones;
+    let written = false;
+    try {
+      fs.writeFileSync(dataFilePath, JSON.stringify(phones, null, 2), 'utf-8');
+      written = true;
+    } catch {}
+    try {
+      fs.writeFileSync(tmpDataFilePath, JSON.stringify(phones, null, 2), 'utf-8');
+      written = true;
+    } catch {}
+    return written;
   } catch (err) {
     console.error('Error writing to smartphones.json:', err);
     return false;
@@ -124,6 +195,7 @@ export async function GET(request: Request) {
         success: true,
         totalCount: phones.length,
         filteredCount: filtered.length,
+        deletedIds: getDeletedIdsFromDisk(),
         products: filtered,
       },
       { headers: NO_CACHE_HEADERS }

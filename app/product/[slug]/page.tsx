@@ -211,7 +211,7 @@ export default function ProductDetailPage() {
   }, [phone?.id]);
 
   const basePrice = selectedVariant?.pricePKR || phone?.basePricePKR || 0;
-  const addonCost = (addGiftWrap ? 199 : 0) + (addScreenProtection ? 999 : 0);
+  const addonCost = (addGiftWrap ? 250 : 0) + (addScreenProtection ? 999 : 0);
   const currentPrice = basePrice + addonCost;
   const currentOriginalPrice =
     (selectedVariant?.originalPricePKR || phone?.originalPricePKR || phone?.basePricePKR || 0) + addonCost;
@@ -349,7 +349,7 @@ export default function ProductDetailPage() {
         date: '2 weeks ago',
         verified: true,
         comment:
-          'Best price in Pakistan, even cheaper than the local market. Clean packaging and responsive WhatsApp support team answered all my questions regarding 0% EMI.',
+          'Best price in Pakistan, even cheaper than the local market. Clean packaging and responsive WhatsApp support team answered all my questions regarding installment plans.',
       },
     ],
     []
@@ -796,7 +796,7 @@ export default function ProductDetailPage() {
                         <span>Premium Gift Wrapping</span>
                       </div>
                       <div className="text-[11px] text-slate-500 mt-0.5">
-                        Cost: <strong className="text-slate-900">Rs 199</strong> (Includes customized card)
+                        Cost: <strong className="text-slate-900">Rs 250</strong> (Includes customized card)
                       </div>
                     </div>
                   </label>
@@ -828,40 +828,24 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              {/* PriceOye 0% Markup Monthly Installment (EMI) Box */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/40 border border-slate-200 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs font-black text-slate-900">
-                    <CreditCard className="w-4 h-4 text-[#0b3c68]" />
-                    <span>0% Markup Monthly Installments</span>
-                  </div>
-                  <span className="text-xs font-black text-[#0b3c68]">
-                    {formatPKR(monthlyInstallment)} / mo
-                  </span>
+              {/* Installment Plans Notice (3, 6, 9 & 12 Months via WhatsApp) */}
+              <div className="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200/80 space-y-1.5 text-xs">
+                <div className="font-black text-[#0b3c68] flex items-center justify-between gap-2 flex-wrap">
+                  <span>Installment Plans: 3, 6, 9 &amp; 12 Months Available</span>
+                  <a
+                    href={`https://wa.me/923135221200?text=${encodeURIComponent(
+                      `Hi Hamza Phone Store! I want details for 3/6/9/12-month installment plans on ${phone.name}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors"
+                  >
+                    Contact WhatsApp
+                  </a>
                 </div>
-
-                <div className="flex items-center gap-2">
-                  {[3, 6, 12].map((tenure) => (
-                    <button
-                      key={tenure}
-                      onClick={() => setSelectedTenure(tenure)}
-                      className={`flex-1 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-                        selectedTenure === tenure
-                          ? 'bg-[#0b3c68] text-white shadow-sm ring-2 ring-[#48afff]'
-                          : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-                      }`}
-                    >
-                      {tenure} Months
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-                  <span>Supported Credit Cards:</span>
-                  <span className="font-bold text-slate-700">
-                    Bank Alfalah • Meezan • Faysal • Silkbank
-                  </span>
-                </div>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Requirements:</strong> Valid Pakistani ID card (CNIC) and no active or pending loans via JazzCash or EasyPaisa.
+                </p>
               </div>
 
               {/* Dynamic Estimated Delivery & Cutoff Countdown */}
