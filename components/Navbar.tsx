@@ -394,7 +394,9 @@ export function Navbar({
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-80" />
                       <span className="relative inline-flex rounded-full h-1.5 w-1.5 sm:h-2 sm:w-2 bg-emerald-400" />
                     </span>
-                    <span>222 Verified Mobiles In-Stock</span>
+                    <span>
+                      {activeCatalog.filter((p) => p.inStock && (p.stockQty ?? 1) > 0).length} Verified Mobiles In-Stock
+                    </span>
                   </div>
                 </div>
               </Link>
