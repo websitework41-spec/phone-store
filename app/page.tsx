@@ -285,6 +285,11 @@ function HomeContent() {
   // Filter & Sort Logic
   const filteredPhones = useMemo(() => {
     return catalog.filter((phone) => {
+      // Never show out-of-stock phones on the storefront
+      if (!phone.inStock || (phone.stockQty ?? 0) <= 0) {
+        return false;
+      }
+
       // Spec Filter
       if (filters.specFilter === '120hz-amoled') {
         const is120Hz =

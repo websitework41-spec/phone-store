@@ -184,10 +184,11 @@ export function Navbar({
     }
   }, [activeBrand]);
 
-  // Search filtering on active catalog using smart multi-token engine
+  // Search filtering on active catalog using smart multi-token engine (in-stock only)
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
-    return searchSmartphones(activeCatalog, searchQuery).slice(0, 6);
+    const inStockCatalog = activeCatalog.filter((p) => p.inStock && (p.stockQty ?? 1) > 0);
+    return searchSmartphones(inStockCatalog, searchQuery).slice(0, 6);
   }, [activeCatalog, searchQuery]);
 
   useEffect(() => {

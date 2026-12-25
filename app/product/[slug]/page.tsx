@@ -94,11 +94,11 @@ export default function ProductDetailPage() {
 
     fetch('/api/admin/products?_t=' + Date.now(), { cache: 'no-store' })
       .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.products)) {
-          const active = getActiveCatalog(data.products);
+      .then((resData) => {
+        if (resData && resData.success && Array.isArray(resData.products)) {
+          const active = getActiveCatalog(resData.products);
           const found = active.find((p: Smartphone) => p.slug === slug || p.id === slug);
-          if (found) {
+          if (found && found.inStock && (found.stockQty ?? 1) > 0) {
             setPhone(found);
           } else {
             router.push('/');
@@ -205,10 +205,17 @@ export default function ProductDetailPage() {
         phone.colors.find((c) => c.inStock !== false) ||
         phone.colors[0];
       const inStockV = phone.variants.find((v) => v.inStock) || phone.variants[0];
-      setSelectedColor(inStockC);
-      setSelectedVariant(inStockV);
+
+      setSelectedColor((prev) => {
+        const matched = prev ? phone.colors.find((c) => c.name === prev.name) : undefined;
+        return matched || inStockC;
+      });
+      setSelectedVariant((prev) => {
+        const matched = prev ? phone.variants.find((v) => v.id === prev.id) : undefined;
+        return matched || inStockV;
+      });
     }
-  }, [phone?.id]);
+  }, [phone]);
 
   const basePrice = selectedVariant?.pricePKR || phone?.basePricePKR || 0;
   const addonCost = (addGiftWrap ? 250 : 0) + (addScreenProtection ? 999 : 0);
@@ -317,6 +324,8 @@ export default function ProductDetailPage() {
   const similarPhones = SMARTPHONES.filter(
     (p) =>
       p.id !== phone.id &&
+      p.inStock &&
+      (p.stockQty ?? 1) > 0 &&
       (p.brand.toLowerCase() === phone.brand.toLowerCase() ||
         Math.abs(p.basePricePKR - phone.basePricePKR) < 50000)
   ).slice(0, 4);

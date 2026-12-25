@@ -1,5 +1,190 @@
 [
   {
+    "id": "sego-zero-60",
+    "slug": "sego-zero-60",
+    "name": "Sego Zero 60",
+    "brand": "Sego",
+    "tagline": "Official Sego Smartphone with 1-Year SEGO PK Warranty & PTA Approval",
+    "basePricePKR": 37995,
+    "originalPricePKR": 39999,
+    "discountPercent": 5,
+    "rating": 4.8,
+    "reviewCount": 0,
+    "inStock": true,
+    "stockQty": 20,
+    "isNew": true,
+    "isTrending": false,
+    "isBestSeller": false,
+    "colors": [
+      {
+        "name": "Phantom Blue",
+        "hex": "#1e3a5f",
+        "image": "https://images.priceoye.pk/sego-zero-60-pakistan-priceoye-p4fkf-500x500.webp",
+        "inStock": true,
+        "stockQty": 10
+      },
+      {
+        "name": "Titanium White",
+        "hex": "#f1f5f9",
+        "image": "https://images.priceoye.pk/sego-zero-60-pakistan-priceoye-cchzs-500x500.webp",
+        "inStock": true,
+        "stockQty": 10
+      }
+    ],
+    "variants": [
+      {
+        "id": "sego-128gb-6gb",
+        "storage": "128GB",
+        "ram": "6GB",
+        "pricePKR": 37995,
+        "originalPricePKR": 39999,
+        "inStock": true,
+        "stockQty": 20,
+        "costPricePKR": 32680
+      }
+    ],
+    "colorStockMap": {
+      "Phantom Blue": {
+        "inStock": true,
+        "stockQty": 10
+      },
+      "Titanium White": {
+        "inStock": true,
+        "stockQty": 10
+      }
+    },
+    "keyHighlights": {
+      "display": "6.71 inches HD Display",
+      "processor": "MediaTek Helio G81",
+      "camera": "64 MP Triple AI Camera",
+      "battery": "5200 mAh",
+      "charging": "Fast Charging Supported"
+    },
+    "specs": {
+      "screen": "6.71 inches HD Display",
+      "refreshRate": "90Hz",
+      "displayType": "IPS LCD",
+      "processor": "MediaTek Helio G81",
+      "chipsetBrand": "MediaTek",
+      "mainCamera": "64 MP Triple AI Camera",
+      "selfieCamera": "16 MP",
+      "battery": "5200 mAh",
+      "charging": "Fast Charging Supported",
+      "os": "Android 16",
+      "network": "4G / LTE Dual SIM",
+      "security": "Fingerprint / Face Unlock",
+      "weight": "N/A",
+      "waterResistance": "N/A",
+      "ptaStatus": "PTA Approved",
+      "warranty": "1 Year Official SEGO PK Warranty"
+    },
+    "costPricePKR": 32680,
+    "category": "mobiles"
+  },
+  {
+    "id": "zte-nubia-a57",
+    "slug": "zte-nubia-a57",
+    "name": "ZTE Nubia A57",
+    "brand": "ZTE",
+    "tagline": "Official ZTE Smartphone with 1-Year Brand Warranty & PTA Approval",
+    "basePricePKR": 31845,
+    "originalPricePKR": 34999,
+    "discountPercent": 9,
+    "rating": 4.8,
+    "reviewCount": 0,
+    "inStock": true,
+    "stockQty": 20,
+    "isNew": true,
+    "isTrending": false,
+    "isBestSeller": false,
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#1c1c1e",
+        "image": "https://images.priceoye.pk/zte-nubia-a57-pakistan-priceoye-po9a2-500x500.webp",
+        "inStock": true,
+        "stockQty": 10
+      },
+      {
+        "name": "Orange",
+        "hex": "#ea580c",
+        "image": "https://images.priceoye.pk/zte-nubia-a57-pakistan-priceoye-c983n-500x500.webp",
+        "inStock": true,
+        "stockQty": 10
+      },
+      {
+        "name": "Silver",
+        "hex": "#cbd5e1",
+        "image": "https://images.priceoye.pk/zte-nubia-a57-pakistan-priceoye-81syn-500x500.webp",
+        "inStock": false,
+        "stockQty": 0
+      }
+    ],
+    "variants": [
+      {
+        "id": "zte-64gb-4gb",
+        "storage": "64GB",
+        "ram": "4GB",
+        "pricePKR": 31845,
+        "originalPricePKR": 34999,
+        "inStock": true,
+        "stockQty": 10,
+        "costPricePKR": 27390
+      },
+      {
+        "id": "zte-128gb-4gb",
+        "storage": "128GB",
+        "ram": "4GB",
+        "pricePKR": 37495,
+        "originalPricePKR": 41999,
+        "inStock": true,
+        "stockQty": 10,
+        "costPricePKR": 32250
+      }
+    ],
+    "colorStockMap": {
+      "Black": {
+        "inStock": true,
+        "stockQty": 10
+      },
+      "Orange": {
+        "inStock": true,
+        "stockQty": 10
+      },
+      "Silver": {
+        "inStock": false,
+        "stockQty": 0
+      }
+    },
+    "keyHighlights": {
+      "display": "6.75 inches IPS LCD",
+      "processor": "Unisoc T7250 1.8GHz Octa Core",
+      "camera": "13 MP + Aux",
+      "battery": "5000 mAh",
+      "charging": "Standard Charging"
+    },
+    "specs": {
+      "screen": "6.75 inches IPS LCD",
+      "refreshRate": "90Hz",
+      "displayType": "IPS LCD",
+      "processor": "Unisoc T7250 1.8GHz Octa Core",
+      "chipsetBrand": "Unisoc",
+      "mainCamera": "13 MP + Aux",
+      "selfieCamera": "8 MP",
+      "battery": "5000 mAh",
+      "charging": "Standard Charging",
+      "os": "Android",
+      "network": "4G / LTE Dual SIM",
+      "security": "Fingerprint / Face Unlock",
+      "weight": "N/A",
+      "waterResistance": "N/A",
+      "ptaStatus": "PTA Approved",
+      "warranty": "1 Year Official ZTE Warranty"
+    },
+    "costPricePKR": 27390,
+    "category": "mobiles"
+  },
+  {
     "id": "samsung-galaxy-s22-ultra",
     "slug": "samsung-galaxy-s22-ultra",
     "name": "Samsung Galaxy S22 Ultra",

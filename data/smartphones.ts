@@ -22,6 +22,8 @@ export const BRANDS = [
   'Nothing',
   'Huawei',
   'Sony',
+  'Sego',
+  'ZTE',
   'Audionic',
   'Ronin',
   'Anker',

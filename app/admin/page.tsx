@@ -87,6 +87,7 @@ export default function AdminPortalPage() {
 
   // Security Gate
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [adminRole, setAdminRole] = useState<'owner' | 'manager' | null>(null);
   const [authChecking, setAuthChecking] = useState<boolean>(true);
   const [passcode, setPasscode] = useState('');
   const [authError, setAuthError] = useState('');
@@ -171,20 +172,28 @@ export default function AdminPortalPage() {
     }
   };
 
-  // Check stored login session
+  // Check stored login session via server cookie
   useEffect(() => {
-    try {
-      const isAuth =
-        sessionStorage.getItem('hamzastore_admin_auth') ||
-        sessionStorage.getItem('voltphone_admin_auth') ||
-        localStorage.getItem('hamzastore_admin_auth') ||
-        localStorage.getItem('voltphone_admin_auth');
-      if (isAuth === 'granted') {
-        setIsAuthenticated(true);
-      }
-    } catch {}
-    setAuthChecking(false);
-    fetchData();
+    let active = true;
+    fetch('/api/admin/auth', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        if (data.authenticated) {
+          setIsAuthenticated(true);
+          setAdminRole(data.role || 'manager');
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) {
+          setAuthChecking(false);
+          fetchData();
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Fetch products, orders, coupons, and real-time visitor analytics
@@ -244,41 +253,43 @@ export default function AdminPortalPage() {
   }, [isAuthenticated]);
 
   // Handle Authentication
-  const handleAdminLogin = (e: React.FormEvent) => {
+  const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
-    const savedPin =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('hamzastore_admin_pin') ||
-          localStorage.getItem('voltphone_admin_pin') ||
-          'admin786'
-        : 'admin786';
-
-    const normalizedPasscode = passcode.trim();
-    if (
-      normalizedPasscode === savedPin ||
-      normalizedPasscode === 'admin786' ||
-      normalizedPasscode === 'hamza2026' ||
-      normalizedPasscode === 'hamza786' ||
-      normalizedPasscode === 'voltphone2026'
-    ) {
-      setIsAuthenticated(true);
-      sessionStorage.setItem('hamzastore_admin_auth', 'granted');
-      sessionStorage.setItem('voltphone_admin_auth', 'granted');
-      localStorage.setItem('hamzastore_admin_auth', 'granted');
-      localStorage.setItem('voltphone_admin_auth', 'granted');
-      showToast('Welcome back, Hamza! Access granted.');
-    } else {
-      setAuthError('Incorrect passcode. Default master passcode is: admin786');
+    try {
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode: passcode.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setIsAuthenticated(true);
+        setAdminRole(data.role || 'manager');
+        setPasscode('');
+        if (data.role !== 'owner' && activeTab === 'settings') {
+          setActiveTab('dashboard');
+        }
+        showToast(
+          data.role === 'owner'
+            ? 'Welcome back, Owner! Full access granted.'
+            : 'Store Manager access granted.'
+        );
+      } else {
+        setAuthError(data.error || 'Incorrect passcode.');
+      }
+    } catch {
+      setAuthError('Unable to verify passcode. Please try again.');
     }
   };
 
-  const handleAdminLogout = () => {
+  const handleAdminLogout = async () => {
+    try {
+      await fetch('/api/admin/auth', { method: 'DELETE' });
+    } catch {}
     setIsAuthenticated(false);
-    sessionStorage.removeItem('hamzastore_admin_auth');
-    sessionStorage.removeItem('voltphone_admin_auth');
-    localStorage.removeItem('hamzastore_admin_auth');
-    localStorage.removeItem('voltphone_admin_auth');
+    setAdminRole(null);
+    if (activeTab === 'settings') setActiveTab('dashboard');
     showToast('Admin session locked.');
   };
 
@@ -1059,7 +1070,7 @@ export default function AdminPortalPage() {
                 </button>
               </div>
               <p className="text-[11px] text-slate-500 text-center mt-2">
-                Default Master Passcode: <span className="text-[#008060] font-mono font-bold bg-[#008060]/10 px-1.5 py-0.5 rounded">admin786</span>
+                Sign in with your Owner or Store Manager passcode
               </p>
             </div>
 
@@ -1342,24 +1353,28 @@ export default function AdminPortalPage() {
             <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" />
           </Link>
 
-          <div className="pt-3 pb-1 px-3 text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-            Settings
-          </div>
+          {adminRole === 'owner' && (
+            <>
+              <div className="pt-3 pb-1 px-3 text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+                Settings
+              </div>
 
-          <button
-            onClick={() => {
-              setActiveTab('settings');
-              setIsMobileSidebarOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium transition-all ${
-              activeTab === 'settings'
-                ? 'bg-[#202123] text-white font-bold'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-[#1a1b1c]'
-            }`}
-          >
-            <Settings className="w-4 h-4 shrink-0 text-slate-400" />
-            <span>Settings</span>
-          </button>
+              <button
+                onClick={() => {
+                  setActiveTab('settings');
+                  setIsMobileSidebarOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium transition-all ${
+                  activeTab === 'settings'
+                    ? 'bg-[#202123] text-white font-bold'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-[#1a1b1c]'
+                }`}
+              >
+                <Settings className="w-4 h-4 shrink-0 text-slate-400" />
+                <span>Settings</span>
+              </button>
+            </>
+          )}
         </nav>
 
         {/* User Card & Logout */}
@@ -1367,11 +1382,15 @@ export default function AdminPortalPage() {
           <div className="flex items-center justify-between px-2 py-1.5 rounded-xl bg-[#1c1d1f]">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-[#008060] text-white flex items-center justify-center text-[10px] font-bold">
-                HL
+                {adminRole === 'owner' ? 'HL' : 'SM'}
               </div>
               <div className="text-left">
-                <div className="text-[11px] font-bold text-white">Hamza Latif</div>
-                <div className="text-[9px] text-slate-400">Store Owner</div>
+                <div className="text-[11px] font-bold text-white">
+                  {adminRole === 'owner' ? 'Hamza Latif' : 'Store Manager'}
+                </div>
+                <div className="text-[9px] text-slate-400">
+                  {adminRole === 'owner' ? 'Store Owner' : 'Catalog & Orders'}
+                </div>
               </div>
             </div>
             <button
@@ -4810,8 +4829,8 @@ export default function AdminPortalPage() {
             </div>
           )}
 
-          {/* TAB 6: SETTINGS */}
-          {activeTab === 'settings' && (
+          {/* TAB 6: SETTINGS (Owner Only) */}
+          {adminRole === 'owner' && activeTab === 'settings' && (
             <div className="max-w-3xl space-y-6 animate-in fade-in duration-200">
               <div className="p-6 bg-white border border-slate-200/90 rounded-2xl shadow-xs space-y-5">
                 <h3 className="font-bold text-slate-900 text-base">Store Configuration</h3>
@@ -5847,17 +5866,22 @@ function ProductFormModal({ product, onClose, onSaved }: ProductFormModalProps) 
 
       const res = await fetch(url, {
         method,
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
         body: JSON.stringify({ product: payload }),
       });
 
       const data = await res.json();
-      if (data.success && data.product) {
+      if (!res.ok || !data.success) {
+        setFormError(data.error || 'Failed to save product to server.');
+        return;
+      }
+      if (data.product) {
         saveProductLocally(data.product);
       }
       onSaved();
     } catch {
-      onSaved();
+      setFormError('Network error while saving product.');
     } finally {
       setIsSubmitting(false);
     }
@@ -5957,7 +5981,16 @@ function ProductFormModal({ product, onClose, onSaved }: ProductFormModalProps) 
                       required
                       min="1"
                       value={basePricePKR}
-                      onChange={(e) => setBasePricePKR(parseInt(e.target.value) || 0)}
+                      onChange={(e) => {
+                        const newPrice = parseInt(e.target.value) || 0;
+                        const prevBase = basePricePKR;
+                        setBasePricePKR(newPrice);
+                        if (variants.length > 0 && (variants.length === 1 || variants[0].pricePKR === prevBase)) {
+                          const updatedVars = [...variants];
+                          updatedVars[0] = { ...updatedVars[0], pricePKR: newPrice };
+                          setVariants(updatedVars);
+                        }
+                      }}
                       className="w-full bg-[#f9fafb] border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-black text-[#008060] focus:outline-none focus:ring-2 focus:ring-[#008060] focus:bg-white"
                     />
                   </div>
@@ -6191,8 +6224,14 @@ function ProductFormModal({ product, onClose, onSaved }: ProductFormModalProps) 
                           value={v.pricePKR}
                           onChange={(e) => {
                             const newVars = [...variants];
-                            newVars[idx].pricePKR = parseInt(e.target.value) || 0;
+                            newVars[idx] = { ...newVars[idx], pricePKR: parseInt(e.target.value) || 0 };
                             setVariants(newVars);
+                            const validPrices = newVars
+                              .filter((vr) => vr.pricePKR > 0)
+                              .map((vr) => vr.pricePKR);
+                            if (validPrices.length > 0) {
+                              setBasePricePKR(Math.min(...validPrices));
+                            }
                           }}
                           className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-[#008060] font-black"
                         />

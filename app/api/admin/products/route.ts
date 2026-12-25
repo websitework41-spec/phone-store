@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { Smartphone } from '@/types';
+import { isAuthorizedAdminRequest } from '@/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -210,6 +211,13 @@ export async function GET(request: Request) {
 
 // POST - Add a new product
 export async function POST(request: Request) {
+  const auth = isAuthorizedAdminRequest(request);
+  if (!auth.authorized) {
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized. Admin login or valid API token required.' },
+      { status: 401, headers: NO_CACHE_HEADERS }
+    );
+  }
   try {
     const body = await request.json();
     const newProduct: Smartphone = body.product;
@@ -323,6 +331,13 @@ export async function POST(request: Request) {
 
 // PUT - Update an entire product
 export async function PUT(request: Request) {
+  const auth = isAuthorizedAdminRequest(request);
+  if (!auth.authorized) {
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized. Admin login or valid API token required.' },
+      { status: 401, headers: NO_CACHE_HEADERS }
+    );
+  }
   try {
     const body = await request.json();
     const updatedProduct: Smartphone = body.product;
@@ -388,6 +403,13 @@ export async function PUT(request: Request) {
 
 // DELETE - Remove a product
 export async function DELETE(request: Request) {
+  const auth = isAuthorizedAdminRequest(request);
+  if (!auth.authorized) {
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized. Admin login or valid API token required.' },
+      { status: 401, headers: NO_CACHE_HEADERS }
+    );
+  }
   try {
     const { searchParams } = new URL(request.url);
     let id = searchParams.get('id') || searchParams.get('slug');
@@ -435,6 +457,13 @@ export async function DELETE(request: Request) {
 
 // PATCH - Fast Restock, Stock status toggle, Color/Variant stock update
 export async function PATCH(request: Request) {
+  const auth = isAuthorizedAdminRequest(request);
+  if (!auth.authorized) {
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized. Admin login or valid API token required.' },
+      { status: 401, headers: NO_CACHE_HEADERS }
+    );
+  }
   try {
     const body = await request.json();
     const { id, action, restockQty, inStock, colorName, colorStockQty, colorInStock, variantId, variantStockQty, variantInStock } = body;
